@@ -1,4 +1,4 @@
-Every US bank failure and FDIC and FSLIC assistance deal since 1934, with assets, deposits, estimated cost and acquirer. 530 banks failed in 1989, at the height of the savings and loan crisis; 7 have failed in 2026. From the Federal Deposit Insurance Corporation, updated monthly.
+530 US banks failed in 1989, at the height of the savings and loan crisis; 7 have failed in 2026. Every US bank failure and FDIC and FSLIC assistance deal since 1934, with assets, deposits, estimated cost and acquirer. From the Federal Deposit Insurance Corporation, updated monthly.
 
 ## What stands out
 
