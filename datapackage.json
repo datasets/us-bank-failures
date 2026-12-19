@@ -1,0 +1,234 @@
+{
+  "name": "us-bank-failures",
+  "title": "US bank failures since 1934",
+  "description": "Every US bank failure and FDIC and FSLIC assistance deal since 1934, with assets, deposits, estimated cost and acquirer. 530 banks failed in 1989, at the height of the savings and loan crisis; 7 have failed in 2026.",
+  "keywords": [
+    "bank failures",
+    "us bank failures",
+    "fdic failed banks",
+    "savings and loan crisis",
+    "bank failure list",
+    "banking crises"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain: a work of the Federal Deposit Insurance Corporation, a US government agency.",
+      "path": "https://www.usa.gov/government-works"
+    }
+  ],
+  "sources": [
+    {
+      "title": "FDIC BankFind Suite API, bank failures and assistance transactions",
+      "path": "https://api.fdic.gov/banks/failures"
+    },
+    {
+      "title": "FDIC, Bank Failures and Assistance Data",
+      "path": "https://banks.data.fdic.gov/explore/failures"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 1100,
+    "gate": {
+      "resources": {
+        "failures": {
+          "minRows": 4100,
+          "key": "fdic_id",
+          "dateField": "date",
+          "noFutureDates": true
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/us-bank-failures.csv",
+      "name": "failures",
+      "title": "US bank failures and assistance transactions since 1934",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "fdic_id"
+        ],
+        "fields": [
+          {
+            "name": "fdic_id",
+            "type": "string",
+            "description": "FDIC record id."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Institution name."
+          },
+          {
+            "name": "city",
+            "type": "string",
+            "description": "City."
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "description": "State (two-letter code)."
+          },
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Date the bank failed or was assisted."
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year of failure or assistance."
+          },
+          {
+            "name": "resolution",
+            "type": "string",
+            "description": "failure (bank closed) or assistance (open bank helped to stay open or merge).",
+            "constraints": {
+              "enum": [
+                "failure",
+                "assistance"
+              ]
+            }
+          },
+          {
+            "name": "transaction_code",
+            "type": "string",
+            "description": "FDIC resolution code (e.g. PA purchase and assumption, PO payout, IDT insured deposit transfer, A/A assistance, MGR FSLIC management takeover)."
+          },
+          {
+            "name": "transaction_type",
+            "type": "string",
+            "description": "Plain label for the resolution code where it is well documented."
+          },
+          {
+            "name": "insurance_fund",
+            "type": "string",
+            "description": "Fund or agency that handled it: FDIC, FSLIC (savings and loans to 1989), RTC (1989-95), BIF, SAIF or DIF (since 2006)."
+          },
+          {
+            "name": "charter_class",
+            "type": "string",
+            "description": "Charter class code: N national bank, SM state member bank, NM state non-member bank, SA savings association, SB state savings bank; SL, SI and MI are older savings-institution codes the FDIC does not define."
+          },
+          {
+            "name": "total_assets_usd",
+            "type": "integer",
+            "description": "Total assets at failure, US dollars (the FDIC reports thousands).",
+            "unit": "USD"
+          },
+          {
+            "name": "total_deposits_usd",
+            "type": "integer",
+            "description": "Total deposits at failure, US dollars (the FDIC reports thousands).",
+            "unit": "USD"
+          },
+          {
+            "name": "estimated_loss_usd",
+            "type": "integer",
+            "description": "FDIC's estimated loss to the insurance fund, US dollars (the FDIC reports thousands); empty where not estimated or still pending.",
+            "unit": "USD"
+          },
+          {
+            "name": "acquirer",
+            "type": "string",
+            "description": "Bank that took over deposits or assets, where any."
+          },
+          {
+            "name": "acquirer_city",
+            "type": "string",
+            "description": "Acquirer's city."
+          },
+          {
+            "name": "acquirer_state",
+            "type": "string",
+            "description": "Acquirer's state."
+          },
+          {
+            "name": "cert",
+            "type": "string",
+            "description": "FDIC certificate number of the failed bank, where recorded."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "per-year",
+      "title": "530 US banks failed in 1989, at the height of the savings and loan crisis",
+      "description": "Number of US bank failures per year, 1934-2026 (closures only, not assistance to open banks), FDIC. 157 banks failed in 2010 after the financial crisis; none in 2005, 2006, 2018, 2021 or 2022; 7 in 2026 to November.",
+      "resources": [
+        "failures"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.resolution === 'failure'"
+          },
+          {
+            "calculate": "toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "aggregate": [
+              {
+                "op": "count",
+                "as": "n"
+              }
+            ],
+            "groupby": [
+              "yr"
+            ]
+          }
+        ],
+        "mark": {
+          "type": "bar",
+          "color": "#111827"
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "domain": [
+                1934,
+                2027
+              ]
+            },
+            "axis": {
+              "format": "d",
+              "tickCount": 10
+            }
+          },
+          "y": {
+            "field": "n",
+            "type": "quantitative",
+            "title": "Bank failures per year"
+          },
+          "tooltip": [
+            {
+              "field": "yr",
+              "title": "Year"
+            },
+            {
+              "field": "n",
+              "title": "Failures"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
