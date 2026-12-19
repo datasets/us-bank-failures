@@ -190,6 +190,15 @@
             "groupby": [
               "yr"
             ]
+          },
+          {
+            "impute": "n",
+            "key": "yr",
+            "keyvals": {
+              "start": 1934,
+              "stop": 2027
+            },
+            "value": 0
           }
         ],
         "mark": {
@@ -199,17 +208,11 @@
         "encoding": {
           "x": {
             "field": "yr",
-            "type": "quantitative",
+            "type": "ordinal",
             "title": null,
-            "scale": {
-              "domain": [
-                1934,
-                2027
-              ]
-            },
             "axis": {
-              "format": "d",
-              "tickCount": 10
+              "labelAngle": 0,
+              "labelExpr": "datum.label % 10 === 0 ? datum.label : ''"
             }
           },
           "y": {
